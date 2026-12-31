@@ -45,6 +45,26 @@ class TestCrashOverlay:
         assert "CrashOverlay {" in content
         assert "mainUi()" in content
 
+    def test_crash_overlay_does_not_try_catch_composable(self):
+        path = os.path.join(
+            os.path.dirname(__file__), "..",
+            "laith", "runtime", "android", "CrashOverlay.kt"
+        )
+        with open(path) as f:
+            content = f.read()
+        assert "try {\n                content()" not in content
+        assert "CrashActivity" in content
+
+    def test_crash_activity_declared_in_manifest_template(self):
+        path = os.path.join(
+            os.path.dirname(__file__), "..",
+            "laith", "templates", "AndroidManifest.xml.j2"
+        )
+        with open(path) as f:
+            content = f.read()
+        assert 'android:name="laith.runtime.CrashActivity"' in content
+        assert 'android:process=":crash"' in content
+
     def test_runtime_file_auto_copied_by_generator(self):
         path = os.path.join(
             os.path.dirname(__file__), "..",
