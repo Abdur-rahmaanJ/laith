@@ -1,12 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="laith-fav" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#8B5CF6"/>
-      <stop offset="0.55" stop-color="#22D3EE"/>
-      <stop offset="1" stop-color="#F472B6"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="#0B1020"/>
-  <path d="M21 17v30h22" stroke="url(#laith-fav)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="44" cy="20" r="5" fill="#22D3EE"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#1f2328"/>
+  <path d="M20 16v32h24" fill="none" stroke="#f2f4f6" stroke-width="6" stroke-linejoin="miter"/>
+  <rect x="40" y="16" width="8" height="8" fill="#5ec7a6"/>
 </svg>
