@@ -1239,21 +1239,20 @@
 <div class="code-pair">
   <div class="code-card">
     <p class="code-label">Python</p>
-    <pre><code><span class="tok-kw">from</span> laith <span class="tok-kw">import</span> Column, Text
+    <pre><code><span class="tok-kw">from</span> laith <span class="tok-kw">import</span> Column, Text, TextField, Checkbox, Switch, Button
 
 <span class="tok-kw">def</span> <span class="tok-fn">main_ui</span>():
-    <span class="tok-fn">Column</span>(<span class="tok-fn">Text</span>(<span class="tok-str">"Hello from Laith"</span>))</code></pre>
+    <span class="tok-fn">Column</span>(
+        <span class="tok-fn">Text</span>(<span class="tok-str">"Laith controls"</span>),
+        <span class="tok-fn">TextField</span>(value=<span class="tok-str">"myapp"</span>, label=<span class="tok-str">"Project"</span>),
+        <span class="tok-fn">Checkbox</span>(checked=<span class="tok-kw">True</span>),
+        <span class="tok-fn">Switch</span>(checked=<span class="tok-kw">True</span>),
+        <span class="tok-fn">Button</span>(<span class="tok-str">"Build"</span>, on_click=<span class="tok-kw">lambda</span>: <span class="tok-fn">print</span>(<span class="tok-str">"build"</span>)),
+    )</code></pre>
   </div>
-  <div class="code-card">
-    <p class="code-label">Kotlin emitted by <code>laith build</code></p>
-    <pre><code><span class="tok-ann">@Composable</span>
-<span class="tok-kw">fun</span> <span class="tok-fn">mainUi</span>(): <span class="tok-ann">Unit</span> {
-    <span class="tok-kw">val</span> context = <span class="tok-fn">LocalContext</span>.current
-    <span class="tok-fn">Column</span>() {
-        <span class="tok-kw">val</span> v_0 = <span class="tok-str">"Hello from Laith"</span>
-        <span class="tok-fn">Text</span>(v_0.<span class="tok-fn">toString</span>())
-    }
-}</code></pre>
+  <div class="app-shot">
+    <p class="code-label">Running on Android</p>
+    <img src="assets/images/app-screenshot.png" alt="Laith app with text field, checkbox, switch, and button running on Android" width="720" height="520">
   </div>
 </div>
 

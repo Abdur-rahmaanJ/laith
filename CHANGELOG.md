@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Generated Android projects failed to compile because `CrashOverlay` wrapped a composable call in `try/catch`. Uncaught exceptions now open a native crash screen in a separate process.
+
 ### Added
 
 - **Typed Android SDK bindings** — `laith generate-bindings` reads the platform `android.jar` and generates typed `laith.android.*` stub packages with fields, constructors, static methods, overloads, nested classes, and type annotations. Explicit imports such as `from laith.android.content import Intent` compile to qualified Android calls while the existing dynamic bridge keeps working for gradual migration. (`feat/typed-bindings`)

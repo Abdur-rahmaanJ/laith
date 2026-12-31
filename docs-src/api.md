@@ -281,7 +281,7 @@ def main_ui():
 
 ## Crash Overlay (Development)
 
-Laith wraps all UI content in a `CrashOverlay` error boundary. When an uncaught exception occurs during composition, a full-screen overlay appears with:
+Laith wraps all UI content in `CrashOverlay` and installs an uncaught exception handler. When an exception occurs during composition, a full-screen crash screen opens in a separate process with:
 - Error message and stack trace
 - "Reload App" button that restarts the Activity
 

@@ -1,86 +1,64 @@
 package laith.runtime
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import android.content.Context
+import android.content.Intent
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.activity.ComponentActivity
 import java.io.PrintWriter
 import java.io.StringWriter
 
+internal const val RELOAD_LABEL = "Reload App"
+
+/**
+ * Installs the crash reporter and renders the app content unchanged.
+ *
+ * Compose does not allow try/catch around composable invocations, so uncaught
+ * composition exceptions are handled at the Android thread boundary and shown
+ * in the isolated CrashActivity process.
+ */
 @Composable
 fun CrashOverlay(content: @Composable () -> Unit) {
-    var crash by remember { mutableStateOf<Throwable?>(null) }
+    val context = LocalContext.current
+    remember(context) {
+        CrashReporter.install(context.applicationContext)
+        true
+    }
+    content()
+}
 
-    if (crash != null) {
-        val context = LocalContext.current
-        val activity = context as? ComponentActivity
+internal object CrashReporter {
+    @Volatile
+    private var appContext: Context? = null
+    @Volatile
+    private var installed = false
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color(0xFF1A1A2E))
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.Top
-        ) {
-            Text(
-                text = "CRASH",
-                color = Color(0xFFFF4444),
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = crash!!.message ?: "Unknown error",
-                color = Color(0xFFCCCCCC),
-                fontSize = 16.sp
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            val stackText = stackTraceToString(crash!!)
-            Text(
-                text = stackText,
-                color = Color(0xFFAAAAAA),
-                fontSize = 10.sp,
-                fontFamily = FontFamily.Monospace
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(
-                onClick = {
-                    crash = null
-                    activity?.recreate()
-                },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFFF4444)
-                )
-            ) {
-                Text("Reload App", fontSize = 18.sp)
+    @Synchronized
+    fun install(context: Context) {
+        appContext = context
+        if (installed) return
+        installed = true
+
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            val currentContext = appContext
+            if (currentContext != null) {
+                try {
+                    val intent = Intent(currentContext, CrashActivity::class.java)
+                        .putExtra(CrashActivity.EXTRA_MESSAGE, throwable.message ?: "Unknown error")
+                        .putExtra(CrashActivity.EXTRA_STACK_TRACE, stackTraceToString(throwable))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    currentContext.startActivity(intent)
+                } catch (_: Throwable) {
+                    // Fall through to the default handler so the process still exits cleanly.
+                }
             }
-        }
-    } else {
-        Box(modifier = Modifier.fillMaxSize()) {
-            try {
-                content()
-            } catch (e: Throwable) {
-                crash = e
-            }
+            previous?.uncaughtException(thread, throwable)
         }
     }
 }
 
-private fun stackTraceToString(t: Throwable): String {
+internal fun stackTraceToString(t: Throwable): String {
     val sw = StringWriter()
     val pw = PrintWriter(sw)
     t.printStackTrace(pw)

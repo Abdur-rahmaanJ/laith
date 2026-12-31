@@ -3297,7 +3297,7 @@ bridge, so code without imports continues to work during gradual migration.</p>
 </ul>
 <hr />
 <h2 id="crash-overlay-development">Crash Overlay (Development)<a class="headerlink" href="#crash-overlay-development" title="Permanent link">&para;</a></h2>
-<p>Laith wraps all UI content in a <code>CrashOverlay</code> error boundary. When an uncaught exception occurs during composition, a full-screen overlay appears with:
+<p>Laith wraps all UI content in <code>CrashOverlay</code> and installs an uncaught exception handler. When an exception occurs during composition, a full-screen crash screen opens in a separate process with:
 - Error message and stack trace
 - "Reload App" button that restarts the Activity</p>
 <p>The crash overlay is active in every Laith project. No setup is required.</p>

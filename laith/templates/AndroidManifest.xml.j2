@@ -35,6 +35,12 @@
             {% endfor %}
         </activity>
 
+        <activity
+            android:name="laith.runtime.CrashActivity"
+            android:exported="false"
+            android:process=":crash"
+            android:theme="@style/Theme.LaithApp" />
+
         {% if has_workers %}
         <!-- Workers are automatically handled by WorkManager -->
         {% endif %}
