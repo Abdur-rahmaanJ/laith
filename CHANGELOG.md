@@ -4,6 +4,12 @@ All notable changes to Laith are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **Typed Android SDK bindings** — `laith generate-bindings` reads the platform `android.jar` and generates typed `laith.android.*` stub packages with fields, constructors, static methods, overloads, nested classes, and type annotations. Explicit imports such as `from laith.android.content import Intent` compile to qualified Android calls while the existing dynamic bridge keeps working for gradual migration. (`feat/typed-bindings`)
+
 ## 0.3.0 - 2026-05-28
 
 ### Added

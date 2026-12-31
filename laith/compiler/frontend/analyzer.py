@@ -6,6 +6,7 @@ from laith.compiler.frontend.symbols import (
     INT_TYPE, STR_TYPE, BOOL_TYPE, VOID_TYPE, ANY_TYPE
 )
 from laith.compiler.frontend.bridge import BridgeManager
+from laith.compiler.bindings import android_import_to_fqn
 
 class SemanticAnalyzer(ast.NodeVisitor):
     def __init__(self, sdk_path: Optional[str] = None):
@@ -167,6 +168,28 @@ class SemanticAnalyzer(ast.NodeVisitor):
                 decorators.append({"name": dec.id, "args": {}})
         return decorators
 
+    def visit_ImportFrom(self, node: ast.ImportFrom):
+        module = node.module or ""
+        if module == "laith.android" or module.startswith("laith.android."):
+            for alias in node.names:
+                if alias.name == "*":
+                    continue
+                fqn = android_import_to_fqn(module, alias.name)
+                if not fqn:
+                    continue
+                metadata = None
+                if self.bridge:
+                    metadata = self.bridge.lookup_class(fqn)
+                local = alias.asname or alias.name
+                self.global_scope.define(
+                    Symbol(
+                        name=local,
+                        kind=SymbolKind.CLASS,
+                        type=Type(fqn),
+                        metadata=metadata or {"binding": True},
+                    )
+                )
+
     def visit_Attribute(self, node: ast.Attribute):
         self.visit(node.value)
         if isinstance(node.value, ast.Name) and node.value.id == "self" and self.current_class:
@@ -217,6 +240,9 @@ class SemanticAnalyzer(ast.NodeVisitor):
         if isinstance(node, ast.Name):
             mapping = {"int": INT_TYPE, "str": STR_TYPE, "bool": BOOL_TYPE, "None": VOID_TYPE}
             if node.id in mapping: return mapping[node.id]
+            symbol = self.current_scope.lookup(node.id)
+            if symbol and symbol.kind == SymbolKind.CLASS:
+                return symbol.type
         return ANY_TYPE
 
 class Parser:
