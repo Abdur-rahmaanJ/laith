@@ -1,0 +1,114 @@
+site_name: Laith
+site_url: https://abdur-rahmaanj.github.io/laith/
+site_description: A statically compiled Python to Native Android platform.
+site_author: Laith contributors
+repo_name: Abdur-rahmaanJ/laith
+repo_url: https://github.com/Abdur-rahmaanJ/laith
+edit_uri: edit/stable/docs/
+copyright: Copyright &copy; Laith contributors
+
+theme:
+  name: material
+  language: en
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.tracking
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - toc.follow
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Abdur-rahmaanJ/laith
+      name: Laith on GitHub
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+extra_javascript:
+  - assets/javascripts/extra.js
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      title: On this page
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Features:
+      - Dynamic Android bridge: features/dynamic_bridge.md
+      - Typed SDK bindings: features/typed_bindings.md
+      - Lifecycle & side effects: features/lifecycle.md
+      - Lists: features/lists.md
+      - Navigation: features/navigation.md
+      - Networking: features/networking.md
+      - Resource pattern: features/resource.md
+      - Storage & persistence: features/storage.md
+      - Theming: features/theming.md
+  - API Reference: api.md
+  - Architecture:
+      - Overview: ARCHITECTURE.md
+      - Compiler frontend: compiler/FRONTEND.md
+      - Intermediate representation: compiler/IR.md
+      - Optimizer: compiler/OPTIMIZER.md
+      - Kotlin backend: compiler/BACKEND_KOTLIN.md
+      - Native backend: compiler/BACKEND_NATIVE.md
+      - Naming: compiler/NAMING.md
+      - Errors: compiler/ERRORS.md
+  - Runtime & CLI:
+      - Android runtime: runtime/ANDROID.md
+      - laith doctor: cli/DOCTOR.md
+  - Project:
+      - Status: STATUS.md
