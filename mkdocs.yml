@@ -2,9 +2,13 @@ site_name: Laith
 site_url: https://abdur-rahmaanj.github.io/laith/
 site_description: A statically compiled Python to Native Android platform.
 site_author: Laith contributors
+docs_dir: docs-src
+site_dir: docs
+hooks:
+  - docs_hooks.py
 repo_name: Abdur-rahmaanJ/laith
 repo_url: https://github.com/Abdur-rahmaanJ/laith
-edit_uri: edit/stable/docs/
+edit_uri: edit/stable/docs-src/
 copyright: Copyright &copy; Laith contributors
 
 theme:

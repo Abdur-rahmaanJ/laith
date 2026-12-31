@@ -136,7 +136,7 @@ from laith import Column, Text, Button
 def open_docs():
     url = "https://compilercalchemy.com"
     # Intent and Uri are auto-resolved to android.content.Intent and android.net.Uri
-    # see docs/api.md
+    # see docs-src/api.md
     # no import needed
     intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     context.startActivity(intent)
@@ -175,7 +175,7 @@ def open_docs():
 ```
 
 Existing code without imports keeps working, so you can migrate gradually.
-See [docs/features/typed_bindings.md](docs/features/typed_bindings.md) for all options.
+See [docs-src/features/typed_bindings.md](docs-src/features/typed_bindings.md) for all options.
 
 ---
 
