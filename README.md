@@ -2,6 +2,8 @@
 
 Python → Native Android Compiler Platform.
 
+[**Documentation**](https://abdur-rahmaanj.github.io/laith/) · [GitHub](https://github.com/Abdur-rahmaanJ/laith)
+
 ## Why
 
 I have been doing React Native for half a year and i wanted to dive into Android and RN internals.
@@ -134,7 +136,7 @@ from laith import Column, Text, Button
 def open_docs():
     url = "https://compilercalchemy.com"
     # Intent and Uri are auto-resolved to android.content.Intent and android.net.Uri
-    # see docs/api.md
+    # see docs-src/api.md
     # no import needed
     intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     context.startActivity(intent)
@@ -146,6 +148,36 @@ def main_ui():
         Button("Visit Documentation", on_click=lambda: open_docs())
     )
 ```
+
+## Typed SDK bindings
+
+Generate editor-friendly `laith.android.*` stub packages from the Android SDK:
+
+```bash
+laith generate-bindings
+# or limit scope:
+laith generate-bindings --packages android.content,android.os
+laith generate-bindings --classes Intent,Uri,Build
+```
+
+Stubs are written to `.laith/bindings` (or `--output`). Add that folder to your
+IDE's extra Python paths for autocomplete and type hints. Explicit imports map
+directly to the same Android classes used by the dynamic bridge:
+
+```python
+from laith.android.content import Intent
+from laith.android.net import Uri
+from laith.android.os import Build
+
+def open_docs():
+    intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://laith.dev"))
+    context.startActivity(intent)
+```
+
+Existing code without imports keeps working, so you can migrate gradually.
+See [docs-src/features/typed_bindings.md](docs-src/features/typed_bindings.md) for all options.
+
+---
 
 ## Why Laith? (Comparison)
 
@@ -200,6 +232,7 @@ def main_ui():
 | **`@native` C++** | Mark hot functions for NDK compilation — zero JNI overhead |
 | **`laith doctor`** | Verify your JDK, Android SDK, and ADB setup in one command |
 | **Source maps** | Android crashes show Python line numbers, not Kotlin |
+| **`laith generate-bindings`** | Typed `laith.android.*` stubs for autocomplete and type hints |
 | **`laith watch`** | Live-reload on device when you save a file |
 | **ProGuard / R8 + signing** | Release builds with obfuscation, keystore config with env var fallback |
 

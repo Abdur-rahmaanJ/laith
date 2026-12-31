@@ -46,6 +46,8 @@ class KotlinEmitter:
         self._needs_local_context = False
         self._has_unused_result = False
         self.name_registry: Dict[str, str] = {}
+        self._expr_aliases: Dict[str, str] = {}
+        self._static_exprs: Set[str] = set()
         self._deep_link_routes: List[Dict[str, str]] = []
         self.module: Optional[IRModule] = None
         self.imports = {
@@ -91,6 +93,8 @@ class KotlinEmitter:
         self._needs_local_context = False
         self._has_unused_result = False
         self.name_registry = {}
+        self._expr_aliases = {}
+        self._static_exprs = set()
         self._deep_link_routes = []
         self.module = None
         self.imports = {
@@ -487,6 +491,8 @@ class KotlinEmitter:
             self.imports.add("kotlinx.coroutines.flow.MutableStateFlow")
 
     def _v(self, val: IRValue) -> str:
+        if val.id in self._expr_aliases:
+            return self._expr_aliases[val.id]
         return readable_name(val.id, self.name_registry)
 
     def visit_block(self, block: IRBlock):
@@ -644,8 +650,9 @@ class KotlinEmitter:
         elif isinstance(inst, MethodCall):
             args_str = ", ".join(self._v(a) if isinstance(a, IRValue) else "{}" for a in inst.args)
             obj = "this" if (self.current_self_id and inst.obj.id == self.current_self_id) else self._v(inst.obj)
-            if "." in inst.obj.type.name and inst.obj.type.name not in ("laith.HttpResponse", "laith.Resource") and obj == inst.obj.type.name.rsplit(".", 1)[-1]:
-                obj = inst.obj.type.name
+            obj_type = inst.obj.type.name.replace("$", ".")
+            if "." in obj_type and obj_type not in ("laith.HttpResponse", "laith.Resource") and (obj == obj_type.rsplit(".", 1)[-1] or inst.obj.id[:1].isupper()):
+                obj = obj_type
             safe = not self.current_func_is_ui and inst.obj.id == "context"
             if safe: self._needs_local_context = True
             op = "?" if safe else ""
@@ -830,15 +837,25 @@ class KotlinEmitter:
                 self._write(f"val {self._v(inst.result)} = SecureStorageUtil.getInstance(context, {name_arg})", inst)
                 self.imports.add("androidx.security.crypto.EncryptedSharedPreferences")
                 self.imports.add("androidx.security.crypto.MasterKey")
-            elif "." in inst.result.type.name: 
-                 self._write(f"val {self._v(inst.result)} = {inst.result.type.name}({args})", inst)
+            elif "." in inst.result.type.name:
+                 self._write(f"val {self._v(inst.result)} = {inst.result.type.name.replace('$', '.')}({args})", inst)
             else: self._write(f"val {self._v(inst.result)} = {inst.class_name}().apply {{ __init__({args}) }}", inst)
         elif isinstance(inst, AttributeGet):
             obj = "this" if (self.current_self_id and inst.obj.id == self.current_self_id) else self._v(inst.obj)
-            if "." in inst.obj.type.name and inst.obj.type.name not in ("laith.HttpResponse", "laith.Resource") and obj == inst.obj.type.name.rsplit(".", 1)[-1]:
-                obj = inst.obj.type.name
+            obj_type = inst.obj.type.name.replace("$", ".")
+            static_qualifier = inst.obj.id in self._static_exprs
+            if not static_qualifier and "." in obj_type and obj_type.startswith("android.") and (obj == obj_type.rsplit(".", 1)[-1] or inst.obj.id[:1].isupper()):
+                obj = obj_type
+                static_qualifier = True
             attr_name = inst.attr_name if inst.attr_name.isupper() else snake_to_camel(inst.attr_name)
-            self._write(f"val {self._v(inst.result)} = {obj}.{attr_name}", inst)
+            if static_qualifier:
+                # Static fields and nested classes cannot be stored in a Kotlin
+                # local variable (e.g. Build.VERSION). Inline the reference
+                # instead so chains like Build.VERSION.SDK_INT stay valid.
+                self._expr_aliases[inst.result.id] = f"{obj}.{attr_name}"
+                self._static_exprs.add(inst.result.id)
+            else:
+                self._write(f"val {self._v(inst.result)} = {obj}.{attr_name}", inst)
         elif isinstance(inst, AttributeSet):
             obj = "this" if (self.current_self_id and inst.obj.id == self.current_self_id) else self._v(inst.obj)
             self._write(f"{obj}.{inst.attr_name} = {self._v(inst.value)}", inst)

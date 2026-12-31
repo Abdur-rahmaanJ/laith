@@ -183,6 +183,38 @@ def main_ui():
 
 The `context` variable is a built-in that provides access to the Activity context, enabling direct Android API calls.
 
+## Typed SDK Bindings
+
+Generate Python stub packages under `laith.android.*` from the platform `android.jar`:
+
+```bash
+laith generate-bindings
+laith generate-bindings --platform 34 --packages android.content,android.os
+laith generate-bindings --classes Intent,Uri,Build --output ./stubs
+```
+
+- Default output: `<project>/.laith/bindings/laith/android/`
+- Platform defaults to the project's `sdk.compile` version (`android-<version>`)
+- Add the output folder to your IDE's extra Python paths for autocomplete
+
+Import Android classes explicitly (aliases and nested classes are supported):
+
+```python
+from laith.android.content import Intent
+from laith.android.net import Uri
+from laith.android.os import Build, Build_VERSION
+
+def open_docs():
+    intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://laith.dev"))
+    context.startActivity(intent)
+
+def sdk_version() -> int:
+    return Build_VERSION.SDK_INT
+```
+
+Explicit imports resolve to the same qualified Android classes as the dynamic
+bridge, so code without imports continues to work during gradual migration.
+
 ---
 
 ## Android Interop

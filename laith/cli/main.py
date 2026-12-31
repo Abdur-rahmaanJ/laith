@@ -535,6 +535,54 @@ def build(file: str, output: str, project: str, flavor: str):
         traceback.print_exc()
         sys.exit(1)
 
+@main.command(name="generate-bindings")
+@click.option("--project", "-p", help="Project directory")
+@click.option("--sdk", "--sdk-path", "sdk_path", help="Android SDK path (defaults to ANDROID_HOME)")
+@click.option("--platform", help="Android platform (e.g. 34 or android-34)")
+@click.option("--output", "-o", help="Output directory (default: <project>/.laith/bindings)")
+@click.option("--packages", "--package", "packages", multiple=True, help="Android package filter (repeatable or comma-separated)")
+@click.option("--classes", "--class", "classes", multiple=True, help="Class name filter (repeatable or comma-separated)")
+def generate_bindings_cmd(project: str, sdk_path: str, platform: str, output: str, packages, classes):
+    """Generate typed laith.android.* stubs from the Android SDK."""
+    from laith.compiler.bindings import generate_bindings
+    from pathlib import Path
+
+    config, found_project = ConfigManager.find_and_load(project or ".")
+    target_project = project or found_project
+    if platform is None and found_project:
+        platform = f"android-{config.sdk.compile}"
+    output_dir = output or os.path.join(target_project or os.getcwd(), ".laith", "bindings")
+
+    package_list = []
+    for item in packages:
+        package_list.extend(p.strip() for p in item.split(",") if p.strip())
+    class_list = []
+    for item in classes:
+        class_list.extend(c.strip() for c in item.split(",") if c.strip())
+
+    try:
+        result = generate_bindings(
+            output_dir=output_dir,
+            sdk_path=sdk_path,
+            platform=platform,
+            packages=package_list or None,
+            classes=class_list or None,
+        )
+    except Exception as e:
+        console.print(f"[bold red]Error:[/bold red] {str(e)}")
+        sys.exit(1)
+
+    console.print(f"[bold green]Generated typed bindings[/bold green] for [cyan]{result.class_count}[/cyan] classes")
+    console.print(f"Platform jar: [dim]{result.jar_path}[/dim]")
+    console.print(f"Output: [bold cyan]{Path(result.output_dir).resolve()}[/bold cyan]")
+    if result.packages:
+        shown = ", ".join(result.packages[:8])
+        more = f" (+{len(result.packages) - 8} more)" if len(result.packages) > 8 else ""
+        console.print(f"Packages: {shown}{more}")
+    console.print("Import with: [cyan]from laith.android.content import Intent[/cyan]")
+    console.print(f"Add [cyan]{Path(result.output_dir).resolve()}[/cyan] to your IDE/PYTHONPATH for autocomplete.")
+
+
 @main.command()
 @click.option("--project", "-p", help="Project directory to check")
 def doctor(project: str):

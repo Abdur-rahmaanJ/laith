@@ -138,3 +138,18 @@ def start_light_monitor():
         
     manager.registerListener(on_change, sensor, SensorManager.SENSOR_DELAY_UI)
 ```
+
+## Typed Bindings for IDEs
+
+The dynamic bridge resolves imports at compile time without requiring generated
+files. For editor autocomplete and type hints, run `laith generate-bindings` to
+create `laith.android.*` stubs from `android.jar` and add explicit imports:
+
+```python
+from laith.android.os import Build
+
+model = Build.MODEL
+```
+
+Both styles can be mixed in the same project. See
+[typed_bindings.md](typed_bindings.md) for CLI options and generated stub details.

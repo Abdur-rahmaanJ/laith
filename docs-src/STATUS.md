@@ -115,6 +115,13 @@
 | --- | --- | --- |
 | **Crash overlay** | ✅ | RedBox-style error boundary with stack trace and reload button. |
 
+## Typed SDK Bindings (Completed)
+
+| Feature | Status | Note |
+| --- | --- | --- |
+| **Stub generation** | ✅ | `laith generate-bindings` creates `laith.android.*` packages with type hints from the SDK platform jar. |
+| **Gradual migration** | ✅ | Explicit `from laith.android.content import Intent` works alongside the existing dynamic bridge. |
+
 ## Still Needs Work (Unimplemented)
 
 | Feature | Note |
@@ -125,5 +132,4 @@
 | Testing framework | `laith test` and composable UI tests. |
 | Accessibility | Semantic labels and focus navigation. |
 | Performance profiling | Frame rate, recomposition counts. |
-| Typed SDK bindings | `laith generate-bindings` for `laith.android.*` stubs. |
 | `laith inspect` | Running app inspector with state tree view. |
