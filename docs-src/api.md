@@ -232,7 +232,7 @@ def main_ui():
 
 ### `KotlinComposable("fully.qualified.Name", arg1=val1, ...)`
 
-Calls any Jetpack Compose composable function by its fully-qualified Kotlin name. Enables gradual migration — write screens in Kotlin, call them from Laith.
+Calls any Jetpack Compose composable function by its fully-qualified Kotlin name. Write screens in Kotlin and call them from Laith.
 
 - **Args**: First positional arg is the fully-qualified composable function name (string). Remaining keyword args are passed as parameters.
 - **Example**:
@@ -285,7 +285,7 @@ Laith wraps all UI content in a `CrashOverlay` error boundary. When an uncaught 
 - Error message and stack trace
 - "Reload App" button that restarts the Activity
 
-No manual setup is required — the crash overlay is automatically active in every Laith project.
+The crash overlay is active in every Laith project. No setup is required.
 
 ---
 

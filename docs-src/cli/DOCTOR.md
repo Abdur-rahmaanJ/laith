@@ -1,4 +1,4 @@
-# `laith doctor` — Environment Diagnostics
+# `laith doctor`: Environment Diagnostics
 
 The `laith doctor` command checks your development environment for all prerequisites needed to build and run Laith apps.
 

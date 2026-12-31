@@ -1,6 +1,6 @@
 site_name: Laith
 site_url: https://abdur-rahmaanj.github.io/laith/
-site_description: A statically compiled Python to Native Android platform.
+site_description: Laith compiles a static subset of Python into Kotlin, Jetpack Compose, and native Android code.
 site_author: Laith contributors
 docs_dir: docs-src
 site_dir: docs
@@ -32,12 +32,11 @@ theme:
         icon: material/weather-sunny
         name: Switch to light mode
   font:
-    text: Inter
-    code: JetBrains Mono
+    text: IBM Plex Sans
+    code: IBM Plex Mono
   icon:
     repo: fontawesome/brands/github
   features:
-    - navigation.tabs
     - navigation.sections
     - navigation.indexes
     - navigation.top
@@ -59,9 +58,6 @@ extra:
 
 extra_css:
   - assets/stylesheets/extra.css
-
-extra_javascript:
-  - assets/javascripts/extra.js
 
 markdown_extensions:
   - abbr

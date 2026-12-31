@@ -120,7 +120,7 @@ Then add `.laith/bindings` to your IDE's extra Python paths. See [Typed SDK bind
 
 ## Next steps
 
-- [API reference](api.md) — UI widgets, state, navigation, networking, and builtins
-- [Architecture](ARCHITECTURE.md) — how the compiler turns Python into Kotlin and C++
-- [Features](features/dynamic_bridge.md) — deep dives into the Android bridge, lifecycle, storage, and more
-- [Implementation status](STATUS.md) — what is complete and what is coming next
+- [API reference](api.md): UI widgets, state, navigation, networking, and builtins
+- [Architecture](ARCHITECTURE.md): how the compiler turns Python into Kotlin and C++
+- [Features](features/dynamic_bridge.md): the Android bridge, lifecycle, storage, and networking
+- [Implementation status](STATUS.md): what is complete and what is coming next
